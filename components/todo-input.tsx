@@ -1,13 +1,11 @@
 import { COLORS } from "@/constants/Color";
+import { useTodoStore } from "@/stores/useTodoStore";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import React, { useState } from "react";
 import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 
-interface TodoInputProps {
-	createTodo: (title: string) => void;
-}
-
-export default function TodoInput({ createTodo }: TodoInputProps) {
+export default function TodoInput() {
+	const createTodo = useTodoStore((state) => state.createTodo);
 	const [title, setTitle] = useState<string>("");
 
 	return (

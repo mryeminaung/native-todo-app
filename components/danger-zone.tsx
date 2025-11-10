@@ -1,9 +1,12 @@
 import { COLORS } from "@/constants/Color";
+import { useTodoStore } from "@/stores/useTodoStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function DangerZone() {
+	const deleteAllTodo = useTodoStore((state) => state.deleteAllTodo);
+
 	const resetApp = () => {
 		Alert.alert(
 			"Reset App",
@@ -17,7 +20,7 @@ export default function DangerZone() {
 				{
 					text: "Delete All",
 					style: "destructive",
-					onPress: () => console.log("Delete all"),
+					onPress: () => deleteAllTodo(),
 				},
 			],
 			{ cancelable: true },

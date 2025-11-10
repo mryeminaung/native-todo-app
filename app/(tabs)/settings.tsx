@@ -2,12 +2,19 @@ import DangerZone from "@/components/danger-zone";
 import PreferenceCard from "@/components/preference-card";
 import StatCard from "@/components/stat-card";
 import { COLORS } from "@/constants/Color";
+import { useTodoStore } from "@/stores/useTodoStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Settings() {
+	const todos = useTodoStore((state) => state.todos);
+
+	const completedTodos = todos.filter((todo) => todo.isDone).length;
+	const activeTodos = todos.filter((todo) => !todo.isDone).length;
+	const totalTodos = todos.length;
+
 	return (
 		<SafeAreaView style={styles.container}>
 			<ScrollView showsVerticalScrollIndicator={false}>
@@ -23,19 +30,19 @@ export default function Settings() {
 				<View style={styles.wrapper}>
 					<Text style={styles.subTitle}>Progress Stats</Text>
 					<StatCard
-						count={4}
+						count={totalTodos}
 						iconName="list"
 						title="Total Todos"
 						color={COLORS.ACCENT_BLUE}
 					/>
 					<StatCard
-						count={2}
+						count={completedTodos}
 						iconName="checkmark-circle"
 						title="Completed"
 						color={COLORS.PROGRESS}
 					/>
 					<StatCard
-						count={2}
+						count={activeTodos}
 						iconName="time-sharp"
 						title="Active"
 						color={COLORS.EDIT}

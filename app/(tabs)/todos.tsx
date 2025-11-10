@@ -2,73 +2,19 @@ import TodoCard from "@/components/todo-card";
 import TodoHeader from "@/components/todo-header";
 import TodoInput from "@/components/todo-input";
 import { COLORS } from "@/constants/Color";
+import { useTodoStore } from "@/stores/useTodoStore";
 import React, { useEffect, useState } from "react";
 import { Alert, FlatList, StyleSheet, Text, View } from "react-native";
 import ProgressBar from "react-native-progress/Bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import uuid from "react-native-uuid";
-
-interface TodoProps {
-	id: string;
-	title: string;
-	isDone: boolean;
-}
 
 export default function todos() {
-	const [todos, setTodos] = useState<TodoProps[]>([
-		{
-			id: uuid.v4().toString(),
-			title: "Buy groceries and snacks",
-			isDone: false,
-		},
-		{
-			id: uuid.v4().toString(),
-			title: "Finish React Native project",
-			isDone: true,
-		},
-		{ id: uuid.v4().toString(), title: "Clean the workspace", isDone: false },
-		{
-			id: uuid.v4().toString(),
-			title: "Prepare for tomorrow's meeting",
-			isDone: true,
-		},
-		{
-			id: uuid.v4().toString(),
-			title: "Review pull requests on GitHub",
-			isDone: false,
-		},
-		{ id: uuid.v4().toString(), title: "Go for an evening walk", isDone: true },
-		{
-			id: uuid.v4().toString(),
-			title: "Reply to pending emails",
-			isDone: false,
-		},
-		{
-			id: uuid.v4().toString(),
-			title: "Read a chapter of a book",
-			isDone: false,
-		},
-		{ id: uuid.v4().toString(), title: "Backup project files", isDone: true },
-	]);
-
+	const todos = useTodoStore((state) => state.todos);
+	const deleteTodo = useTodoStore((state) => state.deleteTodo);
+	const toggleIsDone = useTodoStore((state) => state.toggleIsDone);
 	const [editingId, setEditingId] = useState<string | null>(null);
 
-	const createTodo = (title: string) => {
-		setTodos((preTodos) => [
-			...preTodos,
-			{ id: uuid.v4().toString(), title, isDone: false },
-		]);
-	};
-
-	const updateTodo = (id: string, newTitle: string) => {
-		setTodos((preTodos) =>
-			preTodos.map((todo) =>
-				todo.id === id ? { ...todo, title: newTitle } : todo,
-			),
-		);
-	};
-
-	const deleteTodo = (id: string) => {
+	const removeTodo = (id: string) => {
 		Alert.alert(
 			"Delete Todo",
 			"Are you sure you want to delete this",
@@ -81,29 +27,25 @@ export default function todos() {
 				{
 					text: "Delete",
 					style: "destructive",
-					onPress: () =>
-						setTodos((preTodos) => preTodos.filter((todo) => todo.id !== id)),
+					onPress: () => deleteTodo(id),
 				},
 			],
 			{ cancelable: true },
 		);
 	};
 
-	const toggleIsDone = (id: string) => {
-		setTodos((preTodos) =>
-			preTodos.map((todo) =>
-				todo.id === id ? { ...todo, isDone: !todo.isDone } : todo,
-			),
-		);
+	const getRatio = (): number => {
+		return totalTodos > 0 || Number.isNaN(totalTodos)
+			? completedTodos / totalTodos
+			: 0;
 	};
 
 	const completedTodos = todos.filter((todo) => todo.isDone).length;
 	const totalTodos = todos.length;
-	const [progress, setProgress] = useState(completedTodos / totalTodos);
+	const [progress, setProgress] = useState(getRatio());
 
 	useEffect(() => {
-		const ratio = totalTodos > 0 ? completedTodos / totalTodos : 0;
-		setProgress(ratio);
+		setProgress(getRatio());
 	}, [completedTodos, totalTodos]);
 
 	return (
@@ -130,7 +72,7 @@ export default function todos() {
 			</View>
 
 			{/* add new todo */}
-			<TodoInput createTodo={createTodo} />
+			<TodoInput />
 
 			{/* display todo cards */}
 			<FlatList
@@ -142,8 +84,7 @@ export default function todos() {
 						key={item.id}
 						todo={item}
 						toggleIsDone={toggleIsDone}
-						updateTodo={updateTodo}
-						deleteTodo={deleteTodo}
+						removeTodo={removeTodo}
 						editingId={editingId}
 						setEditingId={setEditingId}
 					/>

@@ -1,4 +1,5 @@
 import { COLORS } from "@/constants/Color";
+import { useTodoStore } from "@/stores/useTodoStore";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -17,8 +18,7 @@ interface TodoCardProps {
 		title: string;
 		isDone: boolean;
 	};
-	updateTodo: (id: string, newTitle: string) => void;
-	deleteTodo: (id: string) => void;
+	removeTodo: (id: string) => void;
 	editingId: string | null;
 	setEditingId: (id: string | null) => void;
 	toggleIsDone: (id: string) => void;
@@ -29,9 +29,9 @@ export default function TodoCard({
 	toggleIsDone,
 	setEditingId,
 	editingId,
-	updateTodo,
-	deleteTodo,
+	removeTodo,
 }: TodoCardProps) {
+	const updateTodo = useTodoStore((state) => state.updateTodo);
 	const editMode = editingId === todo.id;
 	const [title, setTitle] = useState(todo.title);
 
@@ -108,7 +108,7 @@ export default function TodoCard({
 									color="white"
 								/>
 							</TouchableOpacity>
-							<TouchableOpacity onPress={() => deleteTodo(todo.id)}>
+							<TouchableOpacity onPress={() => removeTodo(todo.id)}>
 								<Ionicons
 									style={[
 										styles.actionIcon,
